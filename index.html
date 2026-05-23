@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>행성 궤도 실험실</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: Arial, "Malgun Gothic", sans-serif;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100">
+  <main class="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-5 lg:px-6">
+    <header class="flex flex-col gap-2 border-b border-slate-800 pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-sm font-bold text-cyan-300">고등학교 1학년 과학 탐구</p>
+        <h1 class="mt-1 text-3xl font-bold tracking-normal text-white">행성 궤도 실험실</h1>
+      </div>
+      <p class="max-w-xl text-sm leading-6 text-slate-300">
+        항성 주위를 도는 행성과 그 주변 위성의 공전, 추락, 탈출을 관찰하세요.
+      </p>
+    </header>
+
+    <section class="grid gap-5 lg:grid-cols-[360px_1fr]">
+      <aside class="rounded-lg border border-slate-800 bg-slate-900 p-4">
+        <div class="mb-4 flex gap-2">
+          <button id="startBtn" class="h-11 flex-1 rounded-lg bg-cyan-500 px-3 text-sm font-bold text-slate-950 hover:bg-cyan-400" type="button">시작</button>
+          <button id="pauseBtn" class="h-11 flex-1 rounded-lg bg-slate-700 px-3 text-sm font-bold text-white hover:bg-slate-600" type="button">일시정지</button>
+          <button id="resetBtn" class="h-11 flex-1 rounded-lg bg-violet-500 px-3 text-sm font-bold text-white hover:bg-violet-400" type="button">초기화</button>
+        </div>
+
+        <div class="grid gap-4">
+          <label class="block">
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <span class="text-sm font-bold text-slate-200">항성의 질량</span>
+              <span id="starMassValue" class="rounded bg-slate-800 px-2 py-1 text-sm text-cyan-200">500</span>
+            </div>
+            <input id="starMassInput" class="w-full accent-cyan-400" type="range" min="100" max="1000" value="500" step="10">
+          </label>
+
+          <label class="block">
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <span class="text-sm font-bold text-slate-200">행성의 질량</span>
+              <span id="massValue" class="rounded bg-slate-800 px-2 py-1 text-sm text-cyan-200">180</span>
+            </div>
+            <input id="massInput" class="w-full accent-cyan-400" type="range" min="50" max="300" value="180">
+          </label>
+
+          <label class="block">
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <span class="text-sm font-bold text-slate-200">위성의 처음 속도</span>
+              <span id="speedValue" class="rounded bg-slate-800 px-2 py-1 text-sm text-cyan-200">5</span>
+            </div>
+            <input id="speedInput" class="w-full accent-cyan-400" type="range" min="1" max="12" value="5" step="0.1">
+          </label>
+
+          <label class="block">
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <span class="text-sm font-bold text-slate-200">위성의 질량</span>
+              <span id="satelliteMassValue" class="rounded bg-slate-800 px-2 py-1 text-sm text-cyan-200">5</span>
+            </div>
+            <input id="satelliteMassInput" class="w-full accent-cyan-400" type="range" min="1" max="20" value="5" step="0.5">
+          </label>
+
+          <label class="block">
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <span class="text-sm font-bold text-slate-200">위성의 시작 거리</span>
+              <span id="distanceValue" class="rounded bg-slate-800 px-2 py-1 text-sm text-cyan-200">170</span>
+            </div>
+            <input id="distanceInput" class="w-full accent-cyan-400" type="range" min="80" max="260" value="170">
+          </label>
+
+          <label class="block">
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <span class="text-sm font-bold text-slate-200">중력의 세기</span>
+              <span id="gravityValue" class="rounded bg-slate-800 px-2 py-1 text-sm text-cyan-200">5</span>
+            </div>
+            <input id="gravityInput" class="w-full accent-cyan-400" type="range" min="1" max="10" value="5" step="0.1">
+          </label>
+
+          <label class="block">
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <span class="text-sm font-bold text-slate-200">시뮬레이션 속도</span>
+              <span id="simSpeedValue" class="rounded bg-slate-800 px-2 py-1 text-sm text-cyan-200">2</span>
+            </div>
+            <input id="simSpeedInput" class="w-full accent-cyan-400" type="range" min="1" max="8" value="2">
+          </label>
+        </div>
+
+        <div class="mt-5 grid grid-cols-2 gap-3">
+          <div class="rounded-lg border border-slate-700 bg-slate-950 p-3">
+            <p class="text-xs font-bold text-slate-400">현재 속도</p>
+            <p id="currentSpeed" class="mt-1 text-2xl font-bold text-white">5.00</p>
+          </div>
+          <div class="rounded-lg border border-slate-700 bg-slate-950 p-3">
+            <p class="text-xs font-bold text-slate-400">행성-위성 거리</p>
+            <p id="currentDistance" class="mt-1 text-2xl font-bold text-white">170</p>
+          </div>
+          <div class="col-span-2 rounded-lg border border-slate-700 bg-slate-950 p-3">
+            <p class="text-xs font-bold text-slate-400">현재 상태</p>
+            <p id="statusText" class="mt-1 text-xl font-bold text-cyan-200">궤도 관찰 중</p>
+          </div>
+          <div class="col-span-2 rounded-lg border border-slate-700 bg-slate-950 p-3">
+            <p class="text-xs font-bold text-slate-400">항성-행성 거리</p>
+            <p id="starPlanetDistanceText" class="mt-1 text-2xl font-bold text-white">150,000,000 km</p>
+          </div>
+          <div class="rounded-lg border border-slate-700 bg-slate-950 p-3">
+            <p class="text-xs font-bold text-slate-400">은하 중심 거리</p>
+            <p id="galaxyDistanceText" class="mt-1 text-2xl font-bold text-white">3만 광년</p>
+          </div>
+          <div class="rounded-lg border border-slate-700 bg-slate-950 p-3">
+            <p class="text-xs font-bold text-slate-400">은하 공전 속도</p>
+            <p id="galaxySpeedText" class="mt-1 text-2xl font-bold text-white">220 km/s</p>
+          </div>
+        </div>
+      </aside>
+
+      <section class="grid gap-5">
+        <div class="rounded-lg border border-slate-800 bg-slate-900 p-3">
+          <canvas id="spaceCanvas" height="560" data-css-height="560" aria-label="행성과 위성의 움직임"></canvas>
+        </div>
+
+        <div class="rounded-lg border border-slate-800 bg-slate-900 p-4">
+          <div class="mb-3 flex items-center justify-between gap-3">
+            <h2 class="text-lg font-bold text-white">거리 변화 그래프</h2>
+            <p class="text-sm text-slate-400">위성이 가까워지거나 멀어지는 흐름을 확인합니다.</p>
+          </div>
+          <canvas id="graphCanvas" height="150" data-css-height="150" aria-label="행성과 위성 사이 거리 그래프"></canvas>
+        </div>
+      </section>
+    </section>
+
+    <section class="grid gap-4 lg:grid-cols-3">
+      <label class="block rounded-lg border border-slate-800 bg-slate-900 p-4">
+        <span class="text-sm font-bold text-cyan-200">가설</span>
+        <textarea class="mt-2 h-32 w-full resize-none rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm text-white outline-none focus:border-cyan-400" placeholder="예: 위성의 속도가 너무 느리면 행성으로 떨어질 것이다."></textarea>
+      </label>
+      <label class="block rounded-lg border border-slate-800 bg-slate-900 p-4">
+        <span class="text-sm font-bold text-cyan-200">관찰 결과</span>
+        <textarea class="mt-2 h-32 w-full resize-none rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm text-white outline-none focus:border-cyan-400" placeholder="변수를 바꾸었을 때 실제 움직임을 적어 보세요."></textarea>
+      </label>
+      <label class="block rounded-lg border border-slate-800 bg-slate-900 p-4">
+        <span class="text-sm font-bold text-cyan-200">결론</span>
+        <textarea class="mt-2 h-32 w-full resize-none rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm text-white outline-none focus:border-cyan-400" placeholder="안정적인 궤도를 만들기 위한 조건을 정리해 보세요."></textarea>
+      </label>
+    </section>
+
+    <section class="rounded-lg border border-slate-800 bg-slate-900 p-4">
+      <h2 class="text-lg font-bold text-white">탐구 질문 예시</h2>
+      <ul class="mt-3 grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
+        <li>위성의 속도가 너무 느리면 어떤 일이 일어날까?</li>
+        <li>위성의 속도가 너무 빠르면 어떤 일이 일어날까?</li>
+        <li>행성의 질량이 커지면 위성의 움직임은 어떻게 달라질까?</li>
+        <li>안정적인 궤도를 만들려면 속도와 거리 중 무엇을 조절해야 할까?</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const spaceCanvas = document.querySelector("#spaceCanvas");
+    const graphCanvas = document.querySelector("#graphCanvas");
+    const space = spaceCanvas.getContext("2d");
+    const graph = graphCanvas.getContext("2d");
+
+    const startBtn = document.querySelector("#startBtn");
+    const pauseBtn = document.querySelector("#pauseBtn");
+    const resetBtn = document.querySelector("#resetBtn");
+
+    const starMassInput = document.querySelector("#starMassInput");
+    const massInput = document.querySelector("#massInput");
+    const speedInput = document.querySelector("#speedInput");
+    const satelliteMassInput = document.querySelector("#satelliteMassInput");
+    const distanceInput = document.querySelector("#distanceInput");
+    const gravityInput = document.querySelector("#gravityInput");
+    const simSpeedInput = document.querySelector("#simSpeedInput");
+
+    const starMassValue = document.querySelector("#starMassValue");
+    const massValue = document.querySelector("#massValue");
+    const speedValue = document.querySelector("#speedValue");
+    const satelliteMassValue = document.querySelector("#satelliteMassValue");
+    const distanceValue = document.querySelector("#distanceValue");
+    const gravityValue = document.querySelector("#gravityValue");
+    const simSpeedValue = document.querySelector("#simSpeedValue");
+
+    const currentSpeed = document.querySelector("#currentSpeed");
+    const currentDistance = document.querySelector("#currentDistance");
+    const statusText = document.querySelector("#statusText");
+    const starPlanetDistanceText = document.querySelector("#starPlanetDistanceText");
+    const galaxyDistanceText = document.querySelector("#galaxyDistanceText");
+    const galaxySpeedText = document.querySelector("#galaxySpeedText");
+
+    const starRadius = 22;
+    const planetRadius = 24;
+    const satelliteRadius = 7;
+    const planetOrbitRadius = 115;
+    const basePlanetOrbitSpeed = 0.004;
+    const baseStarMass = 500;
+    const starPlanetDistanceKm = 150000000;
+    const galaxyDistanceLy = 30000;
+    const galaxyOrbitSpeedKmS = 220;
+    const gravityConstant = 4.72;
+    const maxTrailLength = 650;
+
+    let starCenter = { x: 0, y: 0 };
+    let planet = { x: 0, y: 0, vx: 0, vy: 0, angle: 0 };
+    let satellite;
+    let trail = [];
+    let distanceHistory = [];
+    let running = false;
+    let status = "궤도 관찰 중";
+    let stepCount = 0;
+
+    function readSettings() {
+      return {
+        starMass: Number(starMassInput.value),
+        mass: Number(massInput.value),
+        startSpeed: Number(speedInput.value),
+        satelliteMass: Number(satelliteMassInput.value),
+        startDistance: Number(distanceInput.value),
+        gravity: Number(gravityInput.value),
+        simSpeed: Number(simSpeedInput.value)
+      };
+    }
+
+    function resizeCanvases() {
+      const pixelRatio = window.devicePixelRatio || 1;
+
+      setCanvasSize(spaceCanvas, pixelRatio);
+      setCanvasSize(graphCanvas, pixelRatio);
+
+      space.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      graph.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+      starCenter = {
+        x: spaceCanvas.clientWidth / 2,
+        y: spaceCanvas.clientHeight / 2
+      };
+
+      resetSimulation();
+    }
+
+    function setCanvasSize(canvas, pixelRatio) {
+      const width = canvas.clientWidth;
+      const height = Number(canvas.dataset.cssHeight);
+
+      canvas.style.height = `${height}px`;
+      canvas.width = width * pixelRatio;
+      canvas.height = height * pixelRatio;
+    }
+
+    function resetSimulation() {
+      const settings = readSettings();
+      planet = getPlanetState(0);
+
+      satellite = {
+        x: planet.x + settings.startDistance,
+        y: planet.y,
+        vx: planet.vx,
+        vy: planet.vy - settings.startSpeed
+      };
+
+      trail = [];
+      distanceHistory = [];
+      stepCount = 0;
+      status = "궤도 관찰 중";
+      updateLabels();
+      updateNumbers();
+      draw();
+      drawGraph();
+    }
+
+    function getPlanetState(angle) {
+      const settings = readSettings();
+      const planetOrbitSpeed = basePlanetOrbitSpeed * Math.sqrt(settings.starMass / baseStarMass);
+
+      return {
+        x: starCenter.x + Math.cos(angle) * planetOrbitRadius,
+        y: starCenter.y + Math.sin(angle) * planetOrbitRadius,
+        vx: -Math.sin(angle) * planetOrbitRadius * planetOrbitSpeed,
+        vy: Math.cos(angle) * planetOrbitRadius * planetOrbitSpeed,
+        angle
+      };
+    }
+
+    function movePlanet() {
+      const settings = readSettings();
+      const planetOrbitSpeed = basePlanetOrbitSpeed * Math.sqrt(settings.starMass / baseStarMass);
+      planet = getPlanetState(planet.angle + planetOrbitSpeed);
+    }
+
+    function updateLabels() {
+      starMassValue.textContent = starMassInput.value;
+      massValue.textContent = massInput.value;
+      speedValue.textContent = Number(speedInput.value).toFixed(1);
+      satelliteMassValue.textContent = Number(satelliteMassInput.value).toFixed(1);
+      distanceValue.textContent = distanceInput.value;
+      gravityValue.textContent = Number(gravityInput.value).toFixed(1);
+      simSpeedValue.textContent = simSpeedInput.value;
+      starPlanetDistanceText.textContent = `${starPlanetDistanceKm.toLocaleString("en-US")} km`;
+      galaxyDistanceText.textContent = `${(galaxyDistanceLy / 10000).toFixed(0)}만 광년`;
+      galaxySpeedText.textContent = `${galaxyOrbitSpeedKmS} km/s`;
+    }
+
+    function moveSatellite() {
+      const settings = readSettings();
+      const dx = planet.x - satellite.x;
+      const dy = planet.y - satellite.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      // 간단한 중력 공식: 가까울수록, 질량과 중력이 클수록 더 세게 끌어당긴다.
+      const force = (settings.mass * settings.gravity * gravityConstant) / (distance * distance);
+      // 위성 질량이 크면 방향이 더 천천히 바뀌는 것처럼 보이게 한다.
+      const inertia = 5 / settings.satelliteMass;
+      const ax = (dx / distance) * force * inertia;
+      const ay = (dy / distance) * force * inertia;
+
+      satellite.vx += ax;
+      satellite.vy += ay;
+      satellite.x += satellite.vx;
+      satellite.y += satellite.vy;
+
+      trail.push({ x: satellite.x, y: satellite.y });
+      if (trail.length > maxTrailLength) {
+        trail.shift();
+      }
+
+      distanceHistory.push(distance);
+      if (distanceHistory.length > 180) {
+        distanceHistory.shift();
+      }
+
+      stepCount += 1;
+      updateStatus(distance);
+    }
+
+    function updateStatus(distance) {
+      const settings = readSettings();
+      const relativeVx = satellite.vx - planet.vx;
+      const relativeVy = satellite.vy - planet.vy;
+      const speed = Math.sqrt(relativeVx * relativeVx + relativeVy * relativeVy);
+
+      if (distance <= planetRadius + satelliteRadius) {
+        status = "행성으로 추락";
+        running = false;
+        return;
+      }
+
+      if (distance > Math.max(420, settings.startDistance * 2.7) && speed > settings.startSpeed * 0.8) {
+        status = "우주로 탈출";
+        running = false;
+        return;
+      }
+
+      const nearStartDistance = distance > settings.startDistance * 0.65 && distance < settings.startDistance * 1.35;
+      if (stepCount > 260 && nearStartDistance) {
+        status = "안정적인 공전";
+      } else {
+        status = "궤도 관찰 중";
+      }
+    }
+
+    function updateNumbers() {
+      const dx = satellite.x - planet.x;
+      const dy = satellite.y - planet.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      const relativeVx = satellite.vx - planet.vx;
+      const relativeVy = satellite.vy - planet.vy;
+      const speed = Math.sqrt(relativeVx * relativeVx + relativeVy * relativeVy);
+
+      currentSpeed.textContent = speed.toFixed(2);
+      currentDistance.textContent = Math.round(distance);
+      statusText.textContent = status;
+
+      statusText.className = "mt-1 text-xl font-bold text-cyan-200";
+      if (status === "행성으로 추락") {
+        statusText.className = "mt-1 text-xl font-bold text-red-300";
+      }
+      if (status === "우주로 탈출") {
+        statusText.className = "mt-1 text-xl font-bold text-amber-300";
+      }
+      if (status === "안정적인 공전") {
+        statusText.className = "mt-1 text-xl font-bold text-emerald-300";
+      }
+    }
+
+    function draw() {
+      const width = spaceCanvas.clientWidth;
+      const height = spaceCanvas.clientHeight;
+
+      space.clearRect(0, 0, width, height);
+      drawStars(width, height);
+      drawStar();
+      drawTrail();
+      drawPlanet();
+      drawSatellite();
+    }
+
+    function drawStars(width, height) {
+      space.fillStyle = "#020617";
+      space.fillRect(0, 0, width, height);
+
+      // 같은 위치에 별을 그리기 위해 간단한 규칙으로 좌표를 만든다.
+      for (let i = 0; i < 90; i += 1) {
+        const x = (i * 97) % width;
+        const y = (i * 53) % height;
+        const size = i % 5 === 0 ? 1.8 : 1;
+
+        space.fillStyle = i % 7 === 0 ? "#bae6fd" : "#e2e8f0";
+        space.beginPath();
+        space.arc(x, y, size, 0, Math.PI * 2);
+        space.fill();
+      }
+    }
+
+    function drawTrail() {
+      if (trail.length < 2) {
+        return;
+      }
+
+      space.lineWidth = 2;
+      space.beginPath();
+      trail.forEach((point, index) => {
+        if (index === 0) {
+          space.moveTo(point.x, point.y);
+        } else {
+          space.lineTo(point.x, point.y);
+        }
+      });
+      space.strokeStyle = "rgba(34, 211, 238, 0.55)";
+      space.stroke();
+    }
+
+    function drawStar() {
+      space.strokeStyle = "rgba(250, 204, 21, 0.22)";
+      space.lineWidth = 2;
+      space.beginPath();
+      space.arc(starCenter.x, starCenter.y, planetOrbitRadius, 0, Math.PI * 2);
+      space.stroke();
+
+      const starGradient = space.createRadialGradient(starCenter.x - 7, starCenter.y - 7, 3, starCenter.x, starCenter.y, starRadius + 18);
+      starGradient.addColorStop(0, "#fefce8");
+      starGradient.addColorStop(0.35, "#fde047");
+      starGradient.addColorStop(1, "rgba(234, 88, 12, 0)");
+
+      space.fillStyle = starGradient;
+      space.beginPath();
+      space.arc(starCenter.x, starCenter.y, starRadius + 18, 0, Math.PI * 2);
+      space.fill();
+
+      space.fillStyle = "#facc15";
+      space.beginPath();
+      space.arc(starCenter.x, starCenter.y, starRadius, 0, Math.PI * 2);
+      space.fill();
+    }
+
+    function drawPlanet() {
+      const planetGradient = space.createRadialGradient(planet.x - 12, planet.y - 12, 6, planet.x, planet.y, planetRadius);
+      planetGradient.addColorStop(0, "#c4b5fd");
+      planetGradient.addColorStop(0.45, "#6366f1");
+      planetGradient.addColorStop(1, "#312e81");
+
+      space.fillStyle = planetGradient;
+      space.beginPath();
+      space.arc(planet.x, planet.y, planetRadius, 0, Math.PI * 2);
+      space.fill();
+
+      space.strokeStyle = "rgba(125, 211, 252, 0.5)";
+      space.lineWidth = 3;
+      space.stroke();
+    }
+
+    function drawSatellite() {
+      space.fillStyle = "#fef9c3";
+      space.beginPath();
+      space.arc(satellite.x, satellite.y, satelliteRadius, 0, Math.PI * 2);
+      space.fill();
+
+      space.strokeStyle = "#facc15";
+      space.lineWidth = 2;
+      space.stroke();
+    }
+
+    function drawGraph() {
+      const width = graphCanvas.clientWidth;
+      const height = graphCanvas.clientHeight;
+
+      graph.clearRect(0, 0, width, height);
+      graph.fillStyle = "#020617";
+      graph.fillRect(0, 0, width, height);
+
+      graph.strokeStyle = "#334155";
+      graph.lineWidth = 1;
+      for (let i = 1; i < 4; i += 1) {
+        const y = (height / 4) * i;
+        graph.beginPath();
+        graph.moveTo(0, y);
+        graph.lineTo(width, y);
+        graph.stroke();
+      }
+
+      if (distanceHistory.length < 2) {
+        return;
+      }
+
+      const maxDistance = Math.max(...distanceHistory, 280);
+      const minDistance = Math.min(...distanceHistory, 40);
+
+      graph.beginPath();
+      distanceHistory.forEach((distance, index) => {
+        const x = (index / 179) * width;
+        const ratio = (distance - minDistance) / (maxDistance - minDistance || 1);
+        const y = height - ratio * (height - 20) - 10;
+
+        if (index === 0) {
+          graph.moveTo(x, y);
+        } else {
+          graph.lineTo(x, y);
+        }
+      });
+
+      graph.strokeStyle = "#22d3ee";
+      graph.lineWidth = 3;
+      graph.stroke();
+
+      graph.fillStyle = "#cbd5e1";
+      graph.font = "12px Arial";
+      graph.fillText(`최근 거리: ${Math.round(distanceHistory[distanceHistory.length - 1])}`, 12, 22);
+    }
+
+    function animate() {
+      if (running) {
+        const settings = readSettings();
+        for (let i = 0; i < settings.simSpeed; i += 1) {
+          if (running) {
+            movePlanet();
+            moveSatellite();
+          }
+        }
+        updateNumbers();
+        drawGraph();
+      }
+
+      draw();
+      requestAnimationFrame(animate);
+    }
+
+    startBtn.addEventListener("click", () => {
+      running = true;
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      running = false;
+    });
+
+    resetBtn.addEventListener("click", () => {
+      running = false;
+      resetSimulation();
+    });
+
+    [starMassInput, massInput, satelliteMassInput, gravityInput, simSpeedInput].forEach((input) => {
+      input.addEventListener("input", () => {
+        updateLabels();
+      });
+    });
+
+    [speedInput, distanceInput].forEach((input) => {
+      input.addEventListener("input", () => {
+        updateLabels();
+        running = false;
+        resetSimulation();
+      });
+    });
+
+    window.addEventListener("resize", resizeCanvases);
+
+    resizeCanvases();
+    animate();
+  </script>
+</body>
+</html>
